@@ -40,6 +40,7 @@ import AdvancedPreview from './AdvancedPreview';
 import AdvancedSettingsForm from './AdvancedSettingsForm';
 import SessionResults from './SessionResults';
 import LargeFileWarning from './LargeFileWarning';
+import { DesktopAppNote } from './DesktopApp';
 
 type Job = { fileType: FileType; index: number; total: number; done: number };
 
@@ -320,6 +321,7 @@ export default function AdvancedEditor({
           )}
         </div>
         <SessionResults results={results} />
+        <DesktopAppNote />
       </aside>
     </div>
   );

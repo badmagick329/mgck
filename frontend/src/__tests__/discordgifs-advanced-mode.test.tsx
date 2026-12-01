@@ -30,6 +30,7 @@ import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import FileDropzone from '@/app/discordgifs/_components/FileDropzone';
 import LargeFileWarning from '@/app/discordgifs/_components/LargeFileWarning';
 import { readFileDuration } from '@/lib/discordgifs/file-duration';
+import { desktopAppUrl } from '@/lib/consts/discordgifs';
 
 const mockDropzone: { files: File[] } = { files: [] };
 const mockFFmpegRef = {
@@ -76,6 +77,11 @@ describe('large input warning', () => {
     expect(screen.getByRole('alert')).toHaveTextContent(
       "browsers can't load files much over 2 GB"
     );
+    expect(
+      within(screen.getByRole('alert')).getByRole('link', {
+        name: 'Windows desktop app',
+      })
+    ).toHaveAttribute('href', desktopAppUrl);
   });
 
   test('a touch device warns past 250 MB', () => {
@@ -86,6 +92,34 @@ describe('large input warning', () => {
     expect(screen.getByRole('alert')).toHaveTextContent(
       'files over 250 MB often fail on phones'
     );
+    expect(screen.queryByRole('link')).toBeNull();
+  });
+});
+
+describe('desktop app note', () => {
+  const openClip = (coarse: boolean) => {
+    window.matchMedia = jest.fn(() => ({ matches: coarse }) as MediaQueryList);
+    window.history.replaceState(null, '', '/discordgifs?mode=advanced');
+    const view = render(<FileDropzone />);
+    mockDropzone.files = [new File(['one'], 'one.mp4')];
+    view.rerender(<FileDropzone />);
+  };
+
+  test('Advanced mode mentions the desktop app under the results', async () => {
+    openClip(false);
+    const settings = await screen.findByRole('complementary', {
+      name: 'Output settings',
+    });
+    expect(within(settings).getByText(/Prefer a desktop app\?/)).toBeInTheDocument();
+    expect(
+      within(settings).getByRole('link', { name: 'Windows app' })
+    ).toHaveAttribute('href', desktopAppUrl);
+  });
+
+  test('phones see no desktop app note', async () => {
+    openClip(true);
+    await screen.findByRole('complementary', { name: 'Output settings' });
+    expect(screen.queryByText(/Prefer a desktop app\?/)).toBeNull();
   });
 });
 

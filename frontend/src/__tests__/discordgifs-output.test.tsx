@@ -6,6 +6,7 @@ import ConversionOutput from '@/app/discordgifs/_components/ConversionOutput';
 import DiscordUploadHelp from '@/app/discordgifs/_components/DiscordUploadHelp';
 import SessionResults from '@/app/discordgifs/_components/SessionResults';
 import { FFmpegFileDataOutput } from '@/lib/types/discordgifs';
+import { desktopAppUrl } from '@/lib/consts/discordgifs';
 
 describe('Discord GIF Maker output', () => {
   test('previews a sticker at Discord chat size and explains installing it', () => {
@@ -63,7 +64,29 @@ describe('Discord GIF Maker output', () => {
         output={{ name: '', url: '', type: 'emote', reason: 'This video is AV1.' }}
       />
     );
+    expect(screen.getByText(/^This video is AV1\./)).toBeInTheDocument();
+  });
+
+  test('offers the desktop app when FFmpeg explained the failure', () => {
+    render(
+      <ConversionOutput
+        output={{ name: '', url: '', type: 'emote', reason: 'This video is AV1.' }}
+      />
+    );
+    expect(
+      screen.getByRole('link', { name: 'Windows desktop app' })
+    ).toHaveAttribute('href', desktopAppUrl);
+  });
+
+  test('leaves the desktop app out on phones', () => {
+    mockCoarsePointer(true);
+    render(
+      <ConversionOutput
+        output={{ name: '', url: '', type: 'emote', reason: 'This video is AV1.' }}
+      />
+    );
     expect(screen.getByText('This video is AV1.')).toBeInTheDocument();
+    expect(screen.queryByRole('link')).toBeNull();
   });
 });
 
@@ -79,11 +102,19 @@ describe('Made this session', () => {
     );
     const rows = screen.getAllByRole('listitem');
     expect(rows.map((row) => row.textContent)).toEqual([
-      'GIF conversion failedThis video is AV1.',
+      'GIF conversion failedThis video is AV1. Or convert it in the Windows desktop app, which uses your own FFmpeg.',
       'WebP conversion failed',
     ]);
   });
 });
+
+afterEach(() => mockCoarsePointer(false));
+
+function mockCoarsePointer(coarse: boolean) {
+  window.matchMedia = ((query: string) => ({
+    matches: coarse && query === '(pointer: coarse)',
+  })) as unknown as typeof window.matchMedia;
+}
 
 describe('Discord upload help', () => {
   test('stays collapsed and lists where each output is installed', () => {

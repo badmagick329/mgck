@@ -6,6 +6,7 @@ import { conversionPresetLabels } from '@/lib/discordgifs/conversion-target';
 import { FFmpegFileDataOutput } from '@/lib/types/discordgifs';
 
 import DiscordPreview from './DiscordPreview';
+import { FailureReason } from './DesktopApp';
 
 export default function ConversionOutput({
   output,
@@ -20,9 +21,7 @@ export default function ConversionOutput({
         <p className='break-words font-semibold text-red-600'>
           {label} conversion failed
         </p>
-        {reason && (
-          <p className='text-xs text-foreground-dg/80'>{reason}</p>
-        )}
+        {reason && <FailureReason reason={reason} />}
       </div>
     );
   }

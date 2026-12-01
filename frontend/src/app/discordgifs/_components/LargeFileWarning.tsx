@@ -3,6 +3,7 @@
 import { inputMemoryLimits } from '@/lib/consts/discordgifs';
 import { formatBytes } from '@/lib/discordgifs/advanced';
 import { usePhoneMemory } from '@/hooks/discordgifs/usePhoneMemory';
+import { DesktopAppLink } from './DesktopApp';
 
 /**
  * FFmpeg reads the whole input into browser memory before converting, so a
@@ -22,7 +23,16 @@ export default function LargeFileWarning({ file }: { file: File }) {
       {phone
         ? `files over ${limit.label} often fail on phones.`
         : `browsers can't load files much over ${limit.label}.`}{' '}
-      A shorter or smaller copy of the clip will convert more reliably.
+      A shorter or smaller copy of the clip will convert more reliably
+      {phone ? (
+        '.'
+      ) : (
+        <>
+          , or use the{' '}
+          <DesktopAppLink>Windows desktop app</DesktopAppLink>, which has no
+          browser memory limit.
+        </>
+      )}
     </p>
   );
 }

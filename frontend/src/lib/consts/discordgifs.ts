@@ -23,6 +23,15 @@ export const inputMemoryLimits = {
   desktop: { bytes: 2 * 1000 * 1000 * 1000, label: '2 GB' },
 };
 
+/**
+ * The Windows desktop version of Advanced mode (badmagick329/video-to-gif).
+ * It runs the user's own FFmpeg, so it has no browser memory limit and reads
+ * codecs the WASM core lacks. Links go to the latest release, not the repo,
+ * because people looking for an app want the download.
+ */
+export const desktopAppUrl =
+  'https://github.com/badmagick329/video-to-gif/releases/latest';
+
 /** Discord menu path where each downloaded output is installed. */
 export const discordUploadSteps: Record<ConversionPresetId, string> = {
   emote: 'Server Settings → Emoji → Upload Emoji',

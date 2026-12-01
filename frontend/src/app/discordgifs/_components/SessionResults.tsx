@@ -1,6 +1,7 @@
 import { SessionResult } from '@/lib/types/discordgifs';
 import { fileTypeInfo, formatBytes } from '@/lib/discordgifs/advanced';
 import { discordFreeUploadLimit } from '@/lib/consts/discordgifs';
+import { FailureReason } from './DesktopApp';
 
 /**
  * Gif Studio's *Made this session* list. Downloads only: a browser can't put
@@ -45,9 +46,7 @@ function ResultRow({ result }: { result: SessionResult }) {
         <p className='text-sm font-semibold text-red-500'>
           {label} conversion failed
         </p>
-        {result.reason && (
-          <p className='text-xs text-foreground-dg/80'>{result.reason}</p>
-        )}
+        {result.reason && <FailureReason reason={result.reason} />}
       </div>
     );
   }
